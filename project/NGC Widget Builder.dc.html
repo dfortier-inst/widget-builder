@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: 'Lato', system-ui, -apple-system, sans-serif; color: #273540; background: #F2F4F4; }
+  input, select, textarea, button { font-family: inherit; }
+</style>
+</helmet>
+
+<div style="min-height:960px;width:1440px;background:#F2F4F4;padding:32px 24px;margin:0 auto">
+  <div style="max-width:1300px;margin:0 auto">
+
+    <!-- Page header -->
+    <div style="margin-bottom:24px">
+      <h1 style="margin:0;font-size:24px;font-weight:700;color:#1A2B36;letter-spacing:-0.01em">NGC widget creation form</h1>
+      <p style="margin:4px 0 0;font-size:14px;font-weight:400;color:#8895A0">Six steps from identity to review.</p>
+    </div>
+
+    <!-- Progress track -->
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px">
+      <sc-for list="{{ badges }}" as="b" hint-placeholder-count="6">
+        <button type="button" onClick="{{ b.onClick }}" style="{{ b.wrapStyle }}">
+          <span style="{{ b.circleStyle }}">{{ b.mark }}</span>
+          <span style="{{ b.titleStyle }}">{{ b.title }}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <!-- Two-column layout -->
+    <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+
+      <!-- Main content column -->
+      <div style="flex:1 1 620px;min-width:340px;background:#FFFFFF;border:1px solid #E0E4E8;border-radius:16px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,0.07)" data-comment-anchor="68e8475111-div">
+
+        <!-- STEP 1: Identity -->
+        <sc-if value="{{ isStep1 }}" hint-placeholder-val="{{ true }}">
+          <div>
+            <h2 style="margin:0;font-size:20px;font-weight:700;color:#1A2B36">Create your widget.</h2>
+            <p style="margin:6px 0 20px;font-size:14px;color:#8895A0">Start with the basics: what this widget is called, what it's for, its category, and who it serves.</p>
+
+            <div style="margin-bottom:20px">
+              <label style="display:block;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:6px">Widget name <span style="color:#C7000B">*</span></label>
+              <input type="text" value="{{ widgetName }}" onInput="{{ onWidgetName }}" placeholder="e.g. Student engagement overview" style="{{ nameInputStyle }}">
+              <sc-if value="{{ step1Error }}" hint-placeholder-val="{{ false }}">
+                <p style="margin:6px 0 0;font-size:12px;color:#C7000B">Widget name is required before continuing.</p>
+              </sc-if>
+            </div>
+
+            <div style="margin-bottom:20px">
+              <label style="display:block;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:6px">Widget description <span style="font-weight:400;color:#8895A0">— the goal of this widget</span></label>
+              <textarea value="{{ widgetDescription }}" onInput="{{ onWidgetDescription }}" placeholder="What decision or action should this widget help someone make?" style="width:100%;min-height:84px;padding:10px 12px;font-size:14px;color:#273540;border:1px solid #E0E4E8;border-radius:8px;background:#fff;resize:vertical;line-height:1.5"></textarea>
+            </div>
+
+            <div style="margin-bottom:20px">
+              <label style="display:block;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:6px">Category</label>
+              <select value="{{ category }}" onChange="{{ onCategory }}" style="width:100%;padding:9px 12px;font-size:14px;color:#273540;border:1px solid #E0E4E8;border-radius:8px;background:#fff">
+                <option value="">Select a category</option>
+                <sc-for list="{{ categoryOptions }}" as="c" hint-placeholder-count="4"><option value="{{ c }}">{{ c }}</option></sc-for>
+              </select>
+            </div>
+
+            <div>
+              <label style="display:block;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:8px">Target roles</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <sc-for list="{{ roleItems }}" as="r" hint-placeholder-count="6">
+                  <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #ECEEF0;border-radius:8px;cursor:pointer;font-size:14px;color:#273540">
+                    <input type="checkbox" checked="{{ r.checked }}" onChange="{{ r.onToggle }}" style="width:16px;height:16px;accent-color:#2B7ABC">
+                    {{ r.label }}
+                  </label>
+                </sc-for>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- STEP 2: Data -->
+        <sc-if value="{{ isStep2 }}" hint-placeholder-val="{{ false }}">
+          <div>
+            <h2 style="margin:0;font-size:20px;font-weight:700;color:#1A2B36">What data powers this?</h2>
+            <p style="margin:6px 0 20px;font-size:14px;color:#8895A0">Pick a data source, then build up the categories and metrics this widget needs. Chart type comes next, based on what you pick here.</p>
+
+            <div style="margin-bottom:20px">
+              <label style="display:block;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:6px">Data source</label>
+              <select value="{{ dataSource }}" onChange="{{ onDataSource }}" style="width:100%;padding:9px 12px;font-size:14px;color:#273540;border:1px solid #E0E4E8;border-radius:8px;background:#fff">
+                <option value="">Select a data source</option>
+                <sc-for list="{{ sourceOptions }}" as="s" hint-placeholder-count="6"><option value="{{ s.id }}">{{ s.name }}</option></sc-for>
+              </select>
+            </div>
+
+            <div style="margin-bottom:20px">
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:6px">Refresh rate
+                <span onMouseEnter="{{ onTipRefreshIn }}" onMouseLeave="{{ onTipLeave }}" style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#ECEEF0;color:#8895A0;font-size:11px;font-weight:700;cursor:help">?
+                  <sc-if value="{{ showTipRefresh }}" hint-placeholder-val="{{ false }}">
+                    <span style="position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:240px;background:#1A2B36;color:#fff;font-size:12px;font-weight:400;line-height:1.4;padding:10px 12px;border-radius:8px;z-index:10;box-shadow:0 6px 20px rgba(0,0,0,0.18)">How often Canvas recalculates this widget's data. Faster refresh rates may not be available for every data source.</span>
+                  </sc-if>
+                </span>
+              </label>
+              <select value="{{ refreshRate }}" onChange="{{ onRefreshRate }}" style="width:100%;padding:9px 12px;font-size:14px;color:#273540;border:1px solid #E0E4E8;border-radius:8px;background:#fff">
+                <option value="Hourly">Hourly</option>
+                <option value="Daily">Daily</option>
+                <option value="Weekly">Weekly</option>
+                <option value="Real-time">Real-time</option>
+              </select>
+              <div style="display:flex;gap:8px;margin-top:8px;padding:9px 12px;background:#EAF3FB;border-radius:8px">
+                <span style="color:#2B7ABC;font-weight:900;font-size:13px;line-height:1.4">i</span>
+                <p style="margin:0;font-size:12px;color:#273540;line-height:1.45">This is a <strong>preferred, ideal-state</strong> refresh rate to inform engineering — not a technical requirement. Actual cadence depends on the data source.</p>
+              </div>
+            </div>
+
+            <div style="margin-bottom:20px">
+              <label style="display:block;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:8px">Data categories</label>
+              <sc-if value="{{ noSource }}" hint-placeholder-val="{{ true }}">
+                <p style="margin:0 0 8px;font-size:12px;color:#8895A0">Select a data source above first — category and sub-category unlock once you have.</p>
+              </sc-if>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end">
+                <select value="{{ catDraft }}" onChange="{{ onCatDraft }}" disabled="{{ noSource }}" style="{{ catSelectStyle }}">
+                  <option value="">Category</option>
+                  <sc-for list="{{ catNames }}" as="c" hint-placeholder-count="3"><option value="{{ c }}">{{ c }}</option></sc-for>
+                </select>
+                <select value="{{ subDraft }}" onChange="{{ onSubDraft }}" disabled="{{ noCatDraft }}" style="{{ subSelectStyle }}">
+                  <option value="">Sub-category</option>
+                  <sc-for list="{{ subNames }}" as="s" hint-placeholder-count="3"><option value="{{ s }}">{{ s }}</option></sc-for>
+                </select>
+                <button type="button" onClick="{{ onAddPair }}" style="{{ addBtnStyle }}">+ Add</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+                <sc-for list="{{ pairItems }}" as="p" hint-placeholder-count="0">
+                  <span style="display:inline-flex;align-items:center;gap:8px;padding:6px 10px 6px 12px;background:#EAF3FB;border:1px solid #2B7ABC;border-radius:999px;font-size:12px;font-weight:700;color:#1A2B36">
+                    {{ p.label }}
+                    <button type="button" onClick="{{ p.onRemove }}" aria-label="Remove" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:none;border-radius:50%;background:#2B7ABC;color:#fff;font-size:11px;line-height:1;cursor:pointer">×</button>
+                  </span>
+                </sc-for>
+              </div>
+            </div>
+
+            <div>
+              <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:8px">Available metrics<span style="font-weight:400;color:#8895A0">{{ metricCountLabel }}</span>
+                <span onMouseEnter="{{ onTipMetricsIn }}" onMouseLeave="{{ onTipLeave }}" style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#ECEEF0;color:#8895A0;font-size:11px;font-weight:700;cursor:help">?
+                  <sc-if value="{{ showTipMetrics }}" hint-placeholder-val="{{ false }}">
+                    <span style="position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:240px;background:#1A2B36;color:#fff;font-size:12px;font-weight:400;line-height:1.4;padding:10px 12px;border-radius:8px;z-index:10;box-shadow:0 6px 20px rgba(0,0,0,0.18)">These are pulled from the categories you've added above. Select the ones this widget should surface.</span>
+                  </sc-if>
+                </span>
+              </label>
+              <sc-if value="{{ hasPairs }}" hint-placeholder-val="{{ false }}">
+                <div>
+                  <div style="display:flex;gap:8px;margin-bottom:10px;padding:10px 12px;background:#F1EEFB;border:1px solid #C5B8F0;border-radius:8px">
+                    <span style="color:#6B4ECC;font-weight:900;font-size:13px;line-height:1.4">i</span>
+                    <div style="font-size:12px;color:#273540;line-height:1.55">
+                      <strong>Which chart fits my data?</strong> The number of metrics you select here determines which chart types are recommended next.
+                      <br>1 metric → KPI, bar, line, or donut. &nbsp; 2–6 metrics → grouped bar or multi-line. &nbsp; 2–8 metrics → stacked bar. No chart type shown handles more than 8 at once.
+                    </div>
+                  </div>
+                  <input type="text" value="{{ metricSearch }}" onInput="{{ onMetricSearch }}" placeholder="Search metrics..." style="width:100%;padding:9px 12px;font-size:14px;color:#273540;border:1px solid #E0E4E8;border-radius:8px;background:#fff;margin-bottom:10px">
+                  <div style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto">
+                    <sc-for list="{{ metricItems }}" as="m" hint-placeholder-count="4">
+                      <label style="{{ m.rowStyle }}">
+                        <input type="checkbox" checked="{{ m.checked }}" disabled="{{ m.disabled }}" onChange="{{ m.onToggle }}" style="margin-top:2px;width:16px;height:16px;accent-color:#2B7ABC">
+                        <span style="display:flex;flex-direction:column;gap:4px;min-width:0">
+                          <span style="font-size:13px;font-weight:700;color:#1A2B36">{{ m.name }}</span>
+                          <span style="display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap">
+                            <span style="font-size:11px;color:#8895A0">{{ m.unit }}</span>
+                            <span style="font-size:11px;color:#6B4ECC;background:#F1EEFB;padding:1px 8px;border-radius:999px">{{ m.pill }}</span>
+                          </span>
+                        </span>
+                      </label>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ noPairs }}" hint-placeholder-val="{{ true }}">
+                <p style="margin:0;padding:20px;text-align:center;font-size:14px;color:#8895A0;background:#F2F4F4;border-radius:8px">Add a data category above to see available metrics.</p>
+              </sc-if>
+            </div>
+
+            <sc-if value="{{ hasPairs }}" hint-placeholder-val="{{ false }}">
+              <div style="margin-top:20px">
+                <label style="display:block;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:8px">Display as</label>
+                <div style="display:inline-flex;padding:4px;background:#F2F4F4;border-radius:999px;gap:4px">
+                  <sc-for list="{{ displayModeItems }}" as="dm" hint-placeholder-count="3">
+                    <button type="button" onClick="{{ dm.onSelect }}" style="{{ dm.style }}">{{ dm.label }}</button>
+                  </sc-for>
+                </div>
+
+                <sc-if value="{{ showColumnPicker }}" hint-placeholder-val="{{ false }}">
+                  <div style="margin-top:16px">
+                    <label style="display:block;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:4px">Table columns<span style="font-weight:400;color:#8895A0">{{ columnCountLabel }}</span></label>
+                    <p style="margin:0 0 10px;font-size:12px;color:#8895A0">Choose which fields show as columns, based on the metrics you selected above.</p>
+                    <div style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow:auto">
+                      <sc-for list="{{ columnItems }}" as="col" hint-placeholder-count="4">
+                        <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #ECEEF0;border-radius:8px;cursor:pointer">
+                          <input type="checkbox" checked="{{ col.checked }}" onChange="{{ col.onToggle }}" style="width:16px;height:16px;accent-color:#2B7ABC">
+                          <span style="font-size:13px;font-weight:700;color:#1A2B36">{{ col.label }}</span>
+                          <span style="font-size:11px;color:#6B4ECC;background:#F1EEFB;padding:1px 8px;border-radius:999px">{{ col.pill }}</span>
+                        </label>
+                      </sc-for>
+                    </div>
+
+                    <sc-if value="{{ tooManyColumns }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;gap:8px;margin-top:12px;padding:10px 12px;background:#FDF3E8;border:1px solid #8A3D00;border-radius:8px">
+                        <span style="color:#8A3D00;font-weight:900;font-size:13px;line-height:1.4">!</span>
+                        <p style="margin:0;font-size:12px;color:#8A3D00;line-height:1.5">{{ tooManyColumnsMsg }}</p>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+
+            <div style="margin-top:20px">
+              <label style="display:block;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:4px">Available filters</label>
+              <p style="margin:0 0 8px;font-size:12px;color:#8895A0">Which filters can users apply inside the widget?</p>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <sc-for list="{{ filterItems }}" as="f" hint-placeholder-count="6">
+                  <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #ECEEF0;border-radius:8px;cursor:pointer;font-size:14px;color:#273540">
+                    <input type="checkbox" checked="{{ f.checked }}" onChange="{{ f.onToggle }}" style="width:16px;height:16px;accent-color:#2B7ABC">
+                    {{ f.label }}
+                  </label>
+                </sc-for>
+              </div>
+            </div>
+
+            <sc-if value="{{ dataError }}" hint-placeholder-val="{{ false }}">
+              <div role="alert" style="display:flex;gap:10px;margin-top:16px;padding:12px 14px;background:#FDF3E8;border:1px solid #8A3D00;border-radius:8px">
+                <span style="font-weight:900;color:#8A3D00">!</span>
+                <span style="font-size:13px;color:#8A3D00">{{ dataErrorMsg }}</span>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <!-- STEP 3: Type -->
+        <sc-if value="{{ isStep3 }}" hint-placeholder-val="{{ false }}">
+          <div>
+            <h2 style="margin:0;font-size:20px;font-weight:700;color:#1A2B36">How will it look?</h2>
+            <p style="margin:6px 0 20px;font-size:14px;color:#8895A0">{{ typeSubtext }}</p>
+
+            <sc-if value="{{ typeNoData }}" hint-placeholder-val="{{ true }}">
+              <div role="alert" style="display:flex;gap:10px;padding:14px 16px;background:#FDF3E8;border:1px solid #8A3D00;border-radius:8px">
+                <span style="font-weight:900;color:#8A3D00">!</span>
+                <span style="font-size:14px;color:#8A3D00">No metrics selected yet. Go back to Step 2 and choose the data this widget should show — the recommendation depends on it.</span>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ typeOverflow }}" hint-placeholder-val="{{ false }}">
+              <div role="alert" style="display:flex;gap:10px;padding:14px 16px;background:#FDF3E8;border:1px solid #C7000B;border-radius:8px">
+                <span style="font-weight:900;color:#C7000B">!</span>
+                <span style="font-size:14px;color:#C7000B">{{ typeOverflowMsg }}</span>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ typeShowPurpose }}" hint-placeholder-val="{{ false }}">
+              <div>
+                <div style="margin-bottom:20px">
+                  <label style="display:block;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:8px">Your selected metrics</label>
+                  <div style="display:flex;flex-wrap:wrap;gap:8px">
+                    <sc-for list="{{ selectedMetricChips }}" as="mc" hint-placeholder-count="2">
+                      <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:#F2F4F4;border:1px solid #E0E4E8;border-radius:999px;font-size:12px;font-weight:700;color:#1A2B36">{{ mc.label }}</span>
+                    </sc-for>
+                  </div>
+                </div>
+
+                <div style="margin-bottom:24px">
+                  <label style="display:block;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:6px">Describe what you want to show <span style="font-weight:400;color:#8895A0">(optional)</span></label>
+                  <p style="margin:0 0 8px;font-size:12px;color:#8895A0">In your own words — e.g. "Compare Total Participations to Avg Participation Rate across terms." This travels with the widget for design and engineering.</p>
+                  <textarea value="{{ vizDescription }}" onInput="{{ onVizDescription }}" placeholder="e.g. Compare Total Participations to Avg Participation Rate across terms." style="width:100%;min-height:76px;padding:10px 12px;font-size:14px;color:#273540;border:1px solid #E0E4E8;border-radius:8px;background:#fff;resize:vertical;line-height:1.5"></textarea>
+                </div>
+
+                <label style="display:block;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:4px">What's this widget's visualization purpose?</label>
+                <p style="margin:0 0 12px;font-size:12px;color:#8895A0">Pick the job this chart needs to do — we'll suggest a chart type from it.</p>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                  <sc-for list="{{ purposeItems }}" as="pu" hint-placeholder-count="5">
+                    <button type="button" onClick="{{ pu.onSelect }}" style="{{ pu.cardStyle }}">
+                      <span style="font-size:14px;font-weight:700;color:#1A2B36">{{ pu.name }}</span>
+                      <span style="font-size:12px;color:#8895A0;line-height:1.4">{{ pu.desc }}</span>
+                    </button>
+                  </sc-for>
+                </div>
+
+                <sc-if value="{{ typeErrorPurpose }}" hint-placeholder-val="{{ false }}">
+                  <div role="alert" style="display:flex;gap:10px;margin-top:16px;padding:12px 14px;background:#FDF3E8;border:1px solid #8A3D00;border-radius:8px">
+                    <span style="font-weight:900;color:#8A3D00">!</span>
+                    <span style="font-size:13px;color:#8A3D00">Select a visualization purpose to continue.</span>
+                  </div>
+                </sc-if>
+
+                <sc-if value="{{ showRecommendation }}" hint-placeholder-val="{{ false }}">
+                  <div style="margin-top:24px;padding-top:20px;border-top:1px solid #ECEEF0">
+                    <label style="display:block;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:10px">Recommended visualization</label>
+
+                    <sc-if value="{{ hasRecommendation }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border:1px solid #C5B8F0;border-radius:12px;background:#F1EEFB">
+                        <span style="display:inline-flex;flex-shrink:0" dangerouslySetInnerHTML="{{ recIcon }}"></span>
+                        <div>
+                          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                            <span style="font-size:15px;font-weight:700;color:#1A2B36">{{ recName }}</span>
+                            <span style="font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;background:#6B4ECC;color:#fff">{{ recRangeLabel }}</span>
+                          </div>
+                          <p style="margin:0 0 8px;font-size:13px;color:#273540;line-height:1.4">{{ recDesc }}</p>
+                          <p style="margin:0;font-size:11px;color:#6B4ECC;font-style:italic">This is a system suggestion based on your data — the final visualization is a design decision.</p>
+                        </div>
+                      </div>
+                    </sc-if>
+
+                    <sc-if value="{{ noRecommendation }}" hint-placeholder-val="{{ true }}">
+                      <div style="display:flex;gap:10px;padding:14px 16px;border:1px solid #E0E4E8;border-radius:8px;background:#F7F9FA">
+                        <span style="color:#8895A0;font-weight:900;font-size:13px;line-height:1.4">i</span>
+                        <p style="margin:0;font-size:13px;color:#273540;line-height:1.5">{{ noRecMsg }}</p>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <!-- STEP 4: Monitoring -->
+        <sc-if value="{{ isStep4 }}" hint-placeholder-val="{{ false }}">
+          <div>
+            <h2 style="margin:0;font-size:20px;font-weight:700;color:#1A2B36">Set up monitoring.</h2>
+            <p style="margin:6px 0 20px;font-size:14px;color:#8895A0">Decide which metrics users can turn into goals or alert thresholds.</p>
+
+            <sc-if value="{{ noSelected }}" hint-placeholder-val="{{ true }}">
+              <div role="alert" style="display:flex;gap:10px;padding:14px 16px;background:#FDF3E8;border:1px solid #8A3D00;border-radius:8px">
+                <span style="font-weight:900;color:#8A3D00">!</span>
+                <span style="font-size:14px;color:#8A3D00">No metrics selected yet. Go back to Step 2 and add at least one metric before setting up monitoring.</span>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ hasSelected }}" hint-placeholder-val="{{ false }}">
+              <div>
+                <div style="border:1px solid #ECEEF0;border-radius:8px;overflow:hidden">
+                  <sc-for list="{{ monitorRows }}" as="row" hint-placeholder-count="3">
+                    <div style="{{ row.rowStyle }}">
+                      <div style="flex:1 1 200px;min-width:0">
+                        <div style="font-size:13px;font-weight:700;color:#1A2B36">{{ row.name }}</div>
+                        <div style="font-size:11px;color:#8895A0">{{ row.source }}</div>
+                      </div>
+                      <div style="display:flex;flex-wrap:wrap;gap:14px">
+                        <sc-for list="{{ row.options }}" as="opt" hint-placeholder-count="4">
+                          <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#273540;cursor:pointer">
+                            <input type="radio" name="{{ row.radioName }}" checked="{{ opt.selected }}" onChange="{{ opt.onSelect }}" style="width:15px;height:15px;accent-color:#2B7ABC">
+                            {{ opt.label }}
+                          </label>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+
+                <div style="margin-top:24px">
+                  <label style="display:block;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:10px">Alert behavior when triggered</label>
+                  <div style="display:flex;flex-wrap:wrap;gap:16px">
+                    <sc-for list="{{ alertItems }}" as="a" hint-placeholder-count="3">
+                      <label style="display:flex;align-items:center;gap:8px;font-size:14px;color:#273540;cursor:pointer">
+                        <input type="radio" name="alertBehavior" checked="{{ a.selected }}" onChange="{{ a.onSelect }}" style="width:15px;height:15px;accent-color:#2B7ABC">
+                        {{ a.label }}
+                      </label>
+                    </sc-for>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+
+        <!-- STEP 5: Actions -->
+        <sc-if value="{{ isStep5 }}" hint-placeholder-val="{{ false }}">
+          <div>
+            <h2 style="margin:0;font-size:20px;font-weight:700;color:#1A2B36">What can users do?</h2>
+            <p style="margin:6px 0 20px;font-size:14px;color:#8895A0">Choose which Take Action options apply, and whether this widget surfaces an AI insight.</p>
+
+            <div style="margin-bottom:20px">
+              <label style="display:block;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:8px">Take action options</label>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <sc-for list="{{ actionItems }}" as="a" hint-placeholder-count="6">
+                  <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #ECEEF0;border-radius:8px;cursor:pointer;font-size:14px;color:#273540">
+                    <input type="checkbox" checked="{{ a.checked }}" onChange="{{ a.onToggle }}" style="width:16px;height:16px;accent-color:#2B7ABC">
+                    <span style="display:inline-flex;align-items:center;gap:8px">{{ a.label }}<span style="{{ a.phaseStyle }}">{{ a.phase }}</span></span>
+                  </label>
+                </sc-for>
+              </div>
+            </div>
+
+            <div style="margin-bottom:20px">
+              <label style="display:block;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:6px">AI insight availability</label>
+              <select value="{{ aiInsight }}" onChange="{{ onAiInsight }}" style="width:100%;padding:9px 12px;font-size:14px;color:#273540;border:1px solid #E0E4E8;border-radius:8px;background:#fff">
+                <option value="No AI insight">No AI insight</option>
+                <option value="Available now (Phase 1)">Available now (Phase 1)</option>
+                <option value="Planned (Phase 2)">Planned (Phase 2)</option>
+              </select>
+            </div>
+
+            <div>
+              <label style="display:block;font-size:13px;font-weight:700;color:#1A2B36;margin-bottom:6px">AI description <span style="font-weight:400;color:#8895A0">(optional)</span></label>
+              <textarea value="{{ aiDescription }}" onInput="{{ onAiDescription }}" placeholder="What pattern or anomaly should the AI insight detect?" style="width:100%;min-height:96px;padding:10px 12px;font-size:14px;color:#273540;border:1px solid #E0E4E8;border-radius:8px;background:#fff;resize:vertical;line-height:1.5"></textarea>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- STEP 6: Review -->
+        <sc-if value="{{ isStep6 }}" hint-placeholder-val="{{ false }}">
+          <div>
+            <h2 style="margin:0;font-size:20px;font-weight:700;color:#1A2B36">Review your widget.</h2>
+            <p style="margin:6px 0 20px;font-size:14px;color:#8895A0">Check everything below before you create this widget.</p>
+
+            <sc-if value="{{ created }}" hint-placeholder-val="{{ false }}">
+              <div role="status" style="display:flex;gap:10px;margin-bottom:16px;padding:12px 14px;background:#EAF7EE;border:1px solid #015E2A;border-radius:8px">
+                <span style="color:#015E2A;font-weight:900">✓</span>
+                <span style="font-size:14px;color:#015E2A">Widget definition created. Use Download JSON or Copy Markdown to hand it off.</span>
+              </div>
+            </sc-if>
+
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <sc-for list="{{ reviewCards }}" as="card" hint-placeholder-count="5">
+                <div style="border:1px solid #ECEEF0;border-radius:8px;padding:16px 18px">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                    <span style="font-size:13px;font-weight:700;color:#1A2B36">{{ card.title }}</span>
+                    <button type="button" onClick="{{ card.onEdit }}" style="border:none;background:none;color:#2B7ABC;font-size:12px;font-weight:700;cursor:pointer;padding:0">Edit</button>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:6px">
+                    <sc-for list="{{ card.rows }}" as="r" hint-placeholder-count="2">
+                      <div style="display:flex;gap:12px;font-size:13px">
+                        <span style="flex:0 0 150px;color:#8895A0">{{ r.k }}</span>
+                        <span style="flex:1;color:#273540;white-space:pre-line">{{ r.v }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- Footer nav -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:28px;padding-top:20px;border-top:1px solid #ECEEF0">
+          <div>
+            <sc-if value="{{ showBack }}" hint-placeholder-val="{{ false }}">
+              <button type="button" onClick="{{ onBack }}" style="padding:10px 18px;font-size:14px;font-weight:700;color:#2B7ABC;background:#fff;border:1px solid #2B7ABC;border-radius:8px;cursor:pointer">← Back</button>
+            </sc-if>
+          </div>
+          <button type="button" onClick="{{ onNext }}" style="padding:10px 20px;font-size:14px;font-weight:700;color:#fff;background:#2B7ABC;border:none;border-radius:8px;cursor:pointer" style-hover="background:#23649C">{{ nextLabel }}</button>
+        </div>
+      </div>
+
+      <!-- Live preview panel -->
+      <sc-if value="{{ showPreview }}" hint-placeholder-val="{{ true }}">
+        <div style="flex:0 1 360px;min-width:300px;position:sticky;top:32px;background:#FFFFFF;border:1px solid #E0E4E8;border-radius:16px;padding:24px;box-shadow:0 2px 8px rgba(0,0,0,0.07)">
+          <div style="font-size:17px;font-weight:700;color:#1A2B36;margin-bottom:16px">Live preview.</div>
+
+          <sc-if value="{{ previewEmpty }}" hint-placeholder-val="{{ true }}">
+            <p style="margin:0;font-size:14px;color:#8895A0;line-height:1.5">Start filling out the form to see a preview here.</p>
+          </sc-if>
+
+          <sc-if value="{{ previewHas }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <sc-for list="{{ previewRows }}" as="p" hint-placeholder-count="3">
+                <div>
+                  <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#8895A0;margin-bottom:3px">{{ p.k }}</div>
+                  <div style="font-size:14px;color:#1A2B36;white-space:pre-line">{{ p.v }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+
+          <div style="display:flex;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid #ECEEF0">
+            <button type="button" onClick="{{ onDownload }}" style="flex:1;padding:9px 10px;font-size:13px;font-weight:700;color:#2B7ABC;background:#fff;border:1px solid #2B7ABC;border-radius:8px;cursor:pointer">Download JSON</button>
+            <button type="button" onClick="{{ onCopyMd }}" style="flex:1;padding:9px 10px;font-size:13px;font-weight:700;color:#2B7ABC;background:#fff;border:1px solid #2B7ABC;border-radius:8px;cursor:pointer">{{ copyLabel }}</button>
+          </div>
+        </div>
+      </sc-if>
+
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:960},&quot;showPreviewPanel&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Layout&quot;},&quot;requireWidgetName&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Validation&quot;},&quot;blockAdvanceWithoutMetrics&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Validation&quot;}}">
+const KPI_ICON = '<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="2" y="4" width="22" height="8" rx="2" fill="#2B7ABC"/><rect x="2" y="15" width="13" height="7" rx="2" fill="#9FC4E4"/></svg>';
+const BAR_ICON = '<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><rect x="3" y="13" width="5" height="10" rx="1" fill="#2B7ABC"/><rect x="10.5" y="7" width="5" height="16" rx="1" fill="#2B7ABC"/><rect x="18" y="10" width="5" height="13" rx="1" fill="#2B7ABC"/></svg>';
+const LINE_ICON = '<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><polyline points="3,18 9,11 14,15 23,5" stroke="#2B7ABC" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const DONUT_ICON = '<svg width="26" height="26" viewBox="0 0 26 26" fill="none"><circle cx="13" cy="13" r="8" stroke="#DCE6EF" stroke-width="4.5" fill="none"/><circle cx="13" cy="13" r="8" stroke="#2B7ABC" stroke-width="4.5" fill="none" stroke-dasharray="34 60" stroke-linecap="round" transform="rotate(-90 13 13)"/></svg>';
+
+class Component extends DCLogic {
+  MAX_METRICS = 12; // sanity cap on the Data step, independent of chart type
+
+  // Flat catalog of chart options the Type step recommends from, keyed by how many metrics they need.
+  chartOptions = [
+    { id:'kpi',            viz:'kpi',  sub:'',           name:'KPI card',             desc:'One or more bold numbers with labels.', min:1, max:4, icon:KPI_ICON },
+    { id:'bar-vertical',   viz:'bar',  sub:'vertical',   name:'Vertical bar (column)', desc:'Upright bars, quantitative axis vertical — time-series or ordinal data.', min:1, max:1, icon:BAR_ICON },
+    { id:'bar-horizontal', viz:'bar',  sub:'horizontal', name:'Horizontal bar',        desc:'Bars extend sideways — good for long category labels.', min:1, max:1, icon:BAR_ICON },
+    { id:'bar-diverging',  viz:'bar',  sub:'diverging',  name:'Diverging bar',         desc:'Extends from a center baseline — positive and negative values.', min:1, max:1, icon:BAR_ICON },
+    { id:'line-simple',    viz:'line', sub:'simple',     name:'Simple line',           desc:'One measure tracked over time.', min:1, max:1, icon:LINE_ICON },
+    { id:'donut',          viz:'donut',sub:'',           name:'Donut chart',           desc:'Splits one measure into up to 10 proportional slices.', min:1, max:1, icon:DONUT_ICON },
+    { id:'bar-grouped',    viz:'bar',  sub:'grouped',    name:'Grouped bar',           desc:'Bars side-by-side per group — compare subcategories at once.', min:2, max:6, icon:BAR_ICON },
+    { id:'line-multiple',  viz:'line', sub:'multiple',   name:'Multiple line',         desc:'Two or more lines compared over the same period.', min:2, max:6, icon:LINE_ICON },
+    { id:'bar-stacked',    viz:'bar',  sub:'stacked',    name:'Stacked bar',           desc:'Segments stacked to show a whole and its parts.', min:2, max:8, icon:BAR_ICON },
+    { id:'bar-stacked100', viz:'bar',  sub:'stacked100', name:'100% stacked bar',      desc:'Segments scaled so every bar totals 100%.', min:2, max:8, icon:BAR_ICON },
+  ];
+  maxSupported = () => Math.max(...this.chartOptions.map(o => o.max));
+
+  purposeOptions = [
+    { id:'comparison',  name:'Comparison',       desc:'Compare values across categories or groups.' },
+    { id:'correlation', name:'Correlation',      desc:'Show the relationship between two variables.' },
+    { id:'distribution',name:'Distribution',     desc:'Show how values are spread across a range or group.' },
+    { id:'partToWhole', name:'Part to whole',    desc:'Show how parts contribute to a total.' },
+    { id:'trend',       name:'Trend over time',  desc:'Show how a value changes across terms or dates.' },
+  ];
+  // Priority order per purpose — first eligible (by metric count) wins the recommendation.
+  purposeFamilies = {
+    comparison:  ['bar-vertical','bar-grouped','bar-stacked','bar-stacked100','bar-horizontal','bar-diverging'],
+    correlation: [], // no chart in this catalog fits correlation well (would need a scatter plot)
+    distribution:['donut','bar-stacked100','bar-stacked'],
+    partToWhole: ['donut','bar-stacked100'],
+    trend:       ['line-simple','line-multiple'],
+  };
+  recommend = (purpose, n) => {
+    const order = this.purposeFamilies[purpose] || [];
+    const opt = order.map(id => this.chartOptions.find(o => o.id === id)).find(o => o && n >= o.min && n <= o.max);
+    return opt || null;
+  };
+
+  state = {
+    step: 1,
+    widgetName: '', widgetDescription: '', category: '', roles: {},
+    visualization: '', vizSubtype: '', vizPurpose: '', vizDescription: '',
+    dataSource: '', refreshRate: 'Daily', catDraft: '', subDraft: '',
+    addedPairs: [], metricSearch: '', selectedMetrics: {}, filters: {},
+    displayMode: 'chart', tableColumns: {},
+    monitoring: {}, alertBehavior: 'Pill on card',
+    actions: {}, aiInsight: 'No AI insight', aiDescription: '',
+    step1Error: false, dataError: '', typeError: false, created: false,
+    tip: '', copied: false,
+  };
+
+  sources = [
+    { id:'canvasdb', name:'Canvas database (most in DAP)', categories:[
+      { name:'Student data', subs:[
+        { name:'Student participations', metrics:[['Total participations','Count'],['Participation rate','%'],['Avg participations per student','Count']] },
+        { name:'Page views', metrics:[['Total page views','Count'],['Page views per session','Count'],['Avg time on page','Seconds']] },
+        { name:'Activity', metrics:[['Active days','Days'],['Days since last activity','Days'],['Avg session duration','Minutes']] },
+        { name:'Submissions', metrics:[['On-time submissions','%'],['Late submissions','Count'],['Missing submissions','Count'],['Avg time to submit','Days']] },
+        { name:'Grades', metrics:[['Average grade','%'],['Grade trend','%'],['Assignments graded','Count'],['At-risk grade flags','Count']] },
+      ]},
+      { name:'Course data', subs:[
+        { name:'Enrollment', metrics:[['Total enrollment','Count'],['Active enrollment','Count'],['Drop rate','%']] },
+        { name:'Engagement', metrics:[['Engagement index','%'],['Active students','Count'],['Discussion posts','Count']] },
+        { name:'Content', metrics:[['Published items','Count'],['Content views','Count'],['Files accessed','Count']] },
+        { name:'Performance', metrics:[['Average grade','%'],['Passing rate','%'],['At-risk students','Count']] },
+      ]},
+      { name:'Instructor data', subs:[
+        { name:'Activity', metrics:[['Login frequency','Count'],['Active days','Days'],['Time in course','Minutes']] },
+        { name:'Student interactions', metrics:[['Messages sent','Count'],['Feedback given','Count'],['Avg response time','Days']] },
+        { name:'Grading patterns', metrics:[['Grading turnaround','Days'],['Ungraded submissions','Count'],['Grade distribution spread','%']] },
+      ]},
+    ]},
+    { id:'canvaslogs', name:'Canvas logs (in DAP)', categories:[
+      { name:'User actions', subs:[
+        { name:'Logins', metrics:[['Total logins','Count'],['Unique users','Count'],['Failed logins','Count']] },
+        { name:'Content access', metrics:[['Content opens','Count'],['Downloads','Count'],['Access frequency','Count']] },
+        { name:'Assignment actions', metrics:[['Assignment starts','Count'],['Assignment views','Count'],['Time to first attempt','Days']] },
+      ]},
+    ]},
+    { id:'lti', name:'LTI launch events', categories:[
+      { name:'LTI launches', subs:[
+        { name:'Tool usage', metrics:[['Total launches','Count'],['Unique launchers','Count'],['Launch frequency','Count']] },
+        { name:'Tool performance', metrics:[['Avg load time','Seconds'],['Error rate','%'],['Launch success rate','%']] },
+      ]},
+    ]},
+    { id:'mastery', name:'Mastery Connect data', categories:[
+      { name:'Standards mastery', subs:[
+        { name:'Student proficiency', metrics:[['Proficient students','%'],['Mastery rate','%'],['Standards met','Count']] },
+        { name:'Assessment data', metrics:[['Assessments taken','Count'],['Average score','%'],['Retake rate','%']] },
+      ]},
+    ]},
+    { id:'parchment', name:'Parchment Data', categories:[
+      { name:'Credentials & records', subs:[
+        { name:'Transcripts', metrics:[['Transcripts issued','Count'],['Requests pending','Count'],['Avg processing time','Days']] },
+        { name:'Student outcomes', metrics:[['Completion rate','%'],['Credentials earned','Count'],['Avg time to completion','Days']] },
+      ]},
+    ]},
+  ];
+
+  categoryOptions = ['Institution Health','Course Health','Student Success','Compliance'];
+  roleOptions = ['Institution admin','Sub-account admin','Dean','Advisor','Instructional Designer','Instructor'];
+  actionOptions = [
+    ['Send message','Phase 1'],['Export CSV','Phase 1'],['Copy shareable link','Phase 1'],
+    ['Open in Canvas dashboard','Phase 1'],['Share snapshot','Phase 2'],['Assign follow-up','Phase 2'],
+  ];
+  filterOptions = ['Term','Course','Sub-account','Role','Date range','Enrollment status'];
+  // Candidate table columns, grouped by the data category a selected metric belongs to.
+  fieldsByCategory = {
+    'Student data':          ['Student name','Student ID','Email','Course','Term','Date'],
+    'Course data':           ['Course name','Course ID','Section','Term','Instructor name'],
+    'Instructor data':       ['Instructor name','Instructor ID','Course','Term'],
+    'User actions':          ['User name','User ID','Role','Timestamp','Device/IP'],
+    'LTI launches':          ['Tool name','Course','User name','Timestamp'],
+    'Standards mastery':     ['Student name','Standard','Assessment name','Date'],
+    'Credentials & records': ['Student name','Student ID','Credential type','Date issued'],
+  };
+  MAX_COMFORTABLE_COLUMNS = 6; // above this, a standard desktop table gets cramped
+
+  stepTitles = ['Identity','Data','Type','Monitoring','Actions','Review'];
+  nextLabels = ['Next: what data powers this? →','Next: how will it look? →','Next: set up monitoring →','Next: what can users do? →','Next: review your widget →','Create widget'];
+
+  toggle = (field, key) => this.setState(s => { const o = { ...s[field] }; if (o[key]) delete o[key]; else o[key] = true; return { [field]: o }; });
+
+  scrollTop = () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch(e){ window.scrollTo(0,0); } };
+  goto = (n) => { this.setState({ step: n, step1Error: false, dataError: '', typeError: false }); this.scrollTop(); };
+
+  curSource = () => this.sources.find(s => s.id === this.state.dataSource) || null;
+
+  availList = () => {
+    const src = this.curSource(); const out = []; const seen = {};
+    if (!src) return out;
+    this.state.addedPairs.forEach(p => {
+      const c = src.categories.find(c => c.name === p.category);
+      const sub = c && c.subs.find(s => s.name === p.sub);
+      if (sub) sub.metrics.forEach(m => {
+        const key = p.category + '::' + p.sub + '::' + m[0];
+        if (!seen[key]) { seen[key] = 1; out.push({ key, name: m[0], unit: m[1], cat: p.category, sub: p.sub }); }
+      });
+    });
+    return out;
+  };
+  selectedList = () => this.availList().filter(m => this.state.selectedMetrics[m.key]);
+
+  columnCandidates = () => {
+    const cats = [...new Set(this.selectedList().map(m => m.cat))];
+    const seen = {}; const out = [];
+    cats.forEach(cat => {
+      (this.fieldsByCategory[cat] || []).forEach(field => {
+        if (!seen[field]) { seen[field] = 1; out.push({ id: field, label: field, cat }); }
+      });
+    });
+    return out;
+  };
+
+  onNext = () => {
+    const st = this.state.step;
+    if (st === 1 && this.props.requireWidgetName !== false && !this.state.widgetName.trim()) { this.setState({ step1Error: true }); return; }
+    if (st === 2 && this.props.blockAdvanceWithoutMetrics !== false && this.selectedList().length === 0) {
+      this.setState({ dataError: 'Select at least one metric before choosing a chart type.' }); return;
+    }
+    if (st === 3 && this.props.blockAdvanceWithoutMetrics !== false && !this.state.vizPurpose) {
+      this.setState({ typeError: true }); return;
+    }
+    if (st === 6) { this.setState({ created: true }); this.scrollTop(); return; }
+    this.goto(st + 1);
+  };
+  onBack = () => this.goto(this.state.step - 1);
+
+  onAddPair = () => {
+    const { catDraft, subDraft } = this.state;
+    if (!catDraft || !subDraft) return;
+    if (this.state.addedPairs.some(p => p.category === catDraft && p.sub === subDraft)) { this.setState({ subDraft: '' }); return; }
+    this.setState(s => ({ addedPairs: [...s.addedPairs, { category: catDraft, sub: subDraft }], subDraft: '' }));
+  };
+  removePair = (i) => this.setState(s => ({ addedPairs: s.addedPairs.filter((_, idx) => idx !== i) }));
+
+  toggleMetric = (key) => this.setState(s => {
+    const sel = { ...s.selectedMetrics };
+    if (sel[key]) { delete sel[key]; }
+    else {
+      if (Object.keys(sel).length >= this.MAX_METRICS) return {}; // sanity cap
+      sel[key] = true;
+    }
+    return { selectedMetrics: sel, dataError: '' };
+  });
+
+  selectPurpose = (id) => this.setState({ vizPurpose: id, typeError: false });
+  setDisplayMode = (mode) => this.setState({ displayMode: mode });
+  toggleColumn = (id) => this.toggle('tableColumns', id);
+
+  buildDef = () => {
+    const s = this.state; const src = this.curSource();
+    const n = this.selectedList().length;
+    const rec = s.vizPurpose ? this.recommend(s.vizPurpose, n) : null;
+    const purposeName = (this.purposeOptions.find(p => p.id === s.vizPurpose) || {}).name || null;
+    return {
+      name: s.widgetName || null,
+      description: s.widgetDescription || null,
+      category: s.category || null,
+      targetRoles: this.roleOptions.filter(r => s.roles[r]),
+      visualizationPurpose: purposeName,
+      recommendedVisualization: rec ? rec.name : null,
+      visualizationNote: 'The recommended visualization is a system suggestion — final visualization is a design decision.',
+      visualizationDescription: s.vizDescription || null,
+      dataSource: src ? src.name : null,
+      refreshRate: { preferred: s.refreshRate, note: 'ideal state, not a technical requirement' },
+      dataCategories: s.addedPairs.map(p => ({ category: p.category, subCategory: p.sub })),
+      metrics: this.selectedList().map(m => ({ name: m.name, unit: m.unit, category: m.cat, subCategory: m.sub })),
+      displayAs: s.displayMode,
+      tableColumns: (s.displayMode === 'table' || s.displayMode === 'both') ? this.columnCandidates().filter(c => s.tableColumns[c.id]).map(c => c.label) : [],
+      filters: this.filterOptions.filter(f => s.filters[f]),
+      monitoring: this.selectedList().map(m => ({ metric: m.name, mode: s.monitoring[m.key] || 'None' })),
+      alertBehavior: s.alertBehavior,
+      takeActions: this.actionOptions.filter(a => s.actions[a[0]]).map(a => a[0] + ' (' + a[1] + ')'),
+      aiInsight: s.aiInsight,
+      aiDescription: s.aiDescription || null,
+    };
+  };
+  onDownload = () => {
+    const blob = new Blob([JSON.stringify(this.buildDef(), null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob); const a = document.createElement('a');
+    a.href = url; a.download = (this.state.widgetName || 'ngc-widget').replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.json';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  buildMd = () => {
+    const d = this.buildDef();
+    const L = [];
+    L.push('# ' + (d.name || 'Untitled widget'));
+    L.push('');
+    if (d.description) { L.push('_' + d.description + '_'); L.push(''); }
+    L.push('- **Category:** ' + (d.category || '—'));
+    L.push('- **Target roles:** ' + (d.targetRoles.length ? d.targetRoles.join(', ') : '—'));
+    L.push('- **Data source:** ' + (d.dataSource || '—') + '  ·  **Preferred refresh:** ' + d.refreshRate.preferred + ' _(' + d.refreshRate.note + ')_');
+    L.push('- **Visualization purpose:** ' + (d.visualizationPurpose || '—'));
+    L.push('- **Recommended visualization:** ' + (d.recommendedVisualization || '—') + ' _(' + d.visualizationNote + ')_');
+    if (d.visualizationDescription) L.push('- **What to show:** ' + d.visualizationDescription);
+    L.push('- **Display as:** ' + d.displayAs);
+    if (d.tableColumns.length) L.push('- **Table columns:** ' + d.tableColumns.join(', '));
+    L.push('- **Filters:** ' + (d.filters.length ? d.filters.join(', ') : '—'));
+    L.push('');
+    L.push('## Metrics');
+    if (d.metrics.length) d.metrics.forEach(m => L.push('- ' + m.name + ' (' + m.unit + ') — ' + m.category + ' / ' + m.subCategory));
+    else L.push('- none selected');
+    L.push('');
+    L.push('## Monitoring');
+    if (d.monitoring.length) d.monitoring.forEach(m => L.push('- ' + m.metric + ': ' + m.mode));
+    else L.push('- none');
+    L.push('- **Alert behavior:** ' + d.alertBehavior);
+    L.push('');
+    L.push('## Take action');
+    L.push(d.takeActions.length ? d.takeActions.map(a => '- ' + a).join('\n') : '- none');
+    L.push('');
+    L.push('## AI insight');
+    L.push('- **Status:** ' + d.aiInsight);
+    if (d.aiDescription) L.push('- **Description:** ' + d.aiDescription);
+    return L.join('\n');
+  };
+  onCopyMd = () => {
+    const text = this.buildMd();
+    const done = () => { this.setState({ copied: true }); clearTimeout(this._ct); this._ct = setTimeout(() => this.setState({ copied: false }), 1600); };
+    try { navigator.clipboard.writeText(text).then(done, done); } catch(e) { done(); }
+  };
+
+  badgeStyles(state) {
+    if (state === 'active') return {
+      wrap: { display:'flex',alignItems:'center',gap:'8px',flex:'1 1 120px',minWidth:'120px',padding:'10px 14px',background:'#EAF3FB',border:'1px solid #2B7ABC',borderRadius:'8px',cursor:'pointer',textAlign:'left' },
+      circle: { background:'#2B7ABC',color:'#fff' }, title:'#1A2B36' };
+    if (state === 'complete') return {
+      wrap: { display:'flex',alignItems:'center',gap:'8px',flex:'1 1 120px',minWidth:'120px',padding:'10px 14px',background:'#fff',border:'1px solid #E0E4E8',borderRadius:'8px',cursor:'pointer',textAlign:'left' },
+      circle: { background:'#015E2A',color:'#fff' }, title:'#1A2B36' };
+    return {
+      wrap: { display:'flex',alignItems:'center',gap:'8px',flex:'1 1 120px',minWidth:'120px',padding:'10px 14px',background:'#fff',border:'1px solid #E0E4E8',borderRadius:'8px',cursor:'pointer',textAlign:'left' },
+      circle: { background:'#ECEEF0',color:'#8895A0' }, title:'#8895A0' };
+  }
+
+  renderVals() {
+    const s = this.state; const src = this.curSource();
+    const step = s.step;
+    const avail = this.availList();
+    const q = s.metricSearch.trim().toLowerCase();
+    const filtered = q ? avail.filter(m => m.name.toLowerCase().includes(q) || m.sub.toLowerCase().includes(q) || m.cat.toLowerCase().includes(q)) : avail;
+    const selList = this.selectedList();
+    const n = selList.length;
+    const maxSupported = this.maxSupported();
+
+    const circleBase = { display:'inline-flex',alignItems:'center',justifyContent:'center',width:'20px',height:'20px',borderRadius:'50%',fontSize:'11px',fontWeight:'700',flexShrink:'0' };
+    const badges = this.stepTitles.map((t, i) => {
+      const num = i + 1; const st = num === step ? 'active' : (num < step ? 'complete' : 'default');
+      const bs = this.badgeStyles(st);
+      return { title: t, mark: st === 'complete' ? '✓' : String(num), wrapStyle: bs.wrap,
+        circleStyle: { ...circleBase, ...bs.circle }, titleStyle: { fontSize:'13px',fontWeight:'700',color:bs.title },
+        onClick: () => this.goto(num) };
+    });
+
+    // Data step
+    const pairItems = s.addedPairs.map((p, i) => ({ label: p.category + ' · ' + p.sub, onRemove: () => this.removePair(i) }));
+    const atSanityCap = n >= this.MAX_METRICS;
+    const metricItems = filtered.map(m => {
+      const checked = !!s.selectedMetrics[m.key];
+      const disabled = !checked && atSanityCap;
+      return { ...m, pill: m.sub, checked, disabled,
+        rowStyle: { display:'flex',alignItems:'flex-start',gap:'10px',padding:'10px 12px',border:'1px solid #ECEEF0',borderRadius:'8px',background: disabled?'#F7F9FA':'#fff',cursor: disabled?'not-allowed':'pointer',opacity: disabled?0.55:1 },
+        onToggle: () => this.toggleMetric(m.key) };
+    });
+    const metricCountLabel = ' — ' + n + ' selected (max ' + this.MAX_METRICS + ')';
+    const filterItems = this.filterOptions.map(f => ({ label:f, checked:!!s.filters[f], onToggle:()=>this.toggle('filters', f) }));
+
+    const modeLabels = { chart:'Chart', table:'Table', both:'Both' };
+    const displayModeItems = ['chart','table','both'].map(m => {
+      const sel = s.displayMode === m;
+      return { label: modeLabels[m], onSelect: () => this.setDisplayMode(m),
+        style: { padding:'8px 20px',fontSize:'13px',fontWeight:'700',borderRadius:'999px',border:'none',cursor:'pointer',
+          background: sel ? '#1A2B36' : 'transparent', color: sel ? '#fff' : '#273540' } };
+    });
+    const showColumnPicker = s.displayMode === 'table' || s.displayMode === 'both';
+    const candidates = this.columnCandidates();
+    const columnItems = candidates.map(c => ({ label:c.label, pill:c.cat, checked:!!s.tableColumns[c.id], onToggle:()=>this.toggleColumn(c.id) }));
+    const selectedColumnCount = candidates.filter(c => s.tableColumns[c.id]).length;
+    const columnCountLabel = ' — ' + selectedColumnCount + ' selected';
+    const tooManyColumns = selectedColumnCount > this.MAX_COMFORTABLE_COLUMNS;
+    const tooManyColumnsMsg = selectedColumnCount + ' columns selected — tables wider than about ' + this.MAX_COMFORTABLE_COLUMNS + ' columns get cramped on a standard desktop screen and may need horizontal scrolling or truncated labels. Consider trimming to the essentials.';
+
+    // Type step
+    const typeNoData = n === 0;
+    const typeOverflow = n > maxSupported;
+    const typeShowPurpose = n > 0 && !typeOverflow;
+    const typeSubtext = typeNoData
+      ? 'A visualization recommendation depends on the data you pick — add metrics on the Data step first.'
+      : (typeOverflow
+        ? 'That\u2019s more metrics than any supported chart can display.'
+        : 'Based on the ' + n + ' metric' + (n===1?'':'s') + ' you selected and the purpose below, we\u2019ll suggest a chart.');
+    const typeOverflowMsg = 'Too many data elements selected (' + n + ') to build a supported chart. The most flexible type (stacked bar) supports up to ' + maxSupported + ' metrics — remove some on the Data step to see a recommendation.';
+
+    const selectedMetricChips = selList.map(m => ({ label: m.name }));
+    const purposeItems = this.purposeOptions.map(pu => {
+      const sel = s.vizPurpose === pu.id;
+      return { name: pu.name, desc: pu.desc, onSelect: () => this.selectPurpose(pu.id),
+        cardStyle: { display:'flex',flexDirection:'column',gap:'4px',alignItems:'flex-start',padding:'14px 16px',borderRadius:'10px',cursor:'pointer',textAlign:'left',
+          border: sel?'2px solid #2B7ABC':'1px solid #E0E4E8', background: sel?'#EAF3FB':'#fff' } };
+    });
+    const rec = s.vizPurpose ? this.recommend(s.vizPurpose, n) : null;
+    const showRecommendation = !!s.vizPurpose;
+    const hasRecommendation = !!rec;
+    const noRecommendation = !!s.vizPurpose && !rec;
+    const rangeLabel = (o) => o.min === o.max ? o.min + ' metric' : o.min + '–' + o.max + ' metrics';
+    const noRecMsg = s.vizPurpose === 'correlation'
+      ? 'None of the chart types in this catalog represent correlation well — that typically calls for a scatter plot, which isn\u2019t part of this set yet. Flag this widget for design\u2019s judgment.'
+      : 'No chart type here fits ' + n + ' metrics for this purpose. Try adjusting your metric selection on the Data step, or flag this for design\u2019s judgment.';
+
+    const monOpts = ['None','Goal','Alert','Both'];
+    const monitorRows = selList.map((m, i) => ({
+      name: m.name, source: m.cat + ' · ' + m.sub, radioName: 'mon-' + m.key,
+      rowStyle: { display:'flex',flexWrap:'wrap',gap:'12px',alignItems:'center',justifyContent:'space-between',padding:'14px 16px',background:'#fff',borderTop: i===0?'none':'1px solid #ECEEF0' },
+      options: monOpts.map(o => ({ label:o, selected:(s.monitoring[m.key]||'None')===o, onSelect:()=>this.setState(st=>({ monitoring:{...st.monitoring,[m.key]:o} })) })),
+    }));
+    const alertItems = ['Pill on card','Email','Both'].map(o => ({ label:o, selected:s.alertBehavior===o, onSelect:()=>this.setState({ alertBehavior:o }) }));
+
+    const roleItems = this.roleOptions.map(r => ({ label:r, checked:!!s.roles[r], onToggle:()=>this.toggle('roles', r) }));
+    const phasePill = (ph) => ({ fontSize:'11px',fontWeight:'700',padding:'1px 8px',borderRadius:'999px', background: ph==='Phase 1'?'#EAF7EE':'#FDF3E8', color: ph==='Phase 1'?'#015E2A':'#8A3D00' });
+    const actionItems = this.actionOptions.map(a => ({ label:a[0], phase:a[1], phaseStyle:phasePill(a[1]), checked:!!s.actions[a[0]], onToggle:()=>this.toggle('actions', a[0]) }));
+
+    // Preview
+    const rolesSel = this.roleOptions.filter(r => s.roles[r]);
+    const purposeName = (this.purposeOptions.find(p => p.id === s.vizPurpose) || {}).name;
+    const recForPreview = s.vizPurpose ? this.recommend(s.vizPurpose, n) : null;
+    const previewRows = [];
+    if (s.widgetName) previewRows.push({ k:'Widget name', v:s.widgetName });
+    if (s.widgetDescription) previewRows.push({ k:'Goal', v:s.widgetDescription });
+    if (s.category) previewRows.push({ k:'Category', v:s.category });
+    if (rolesSel.length) previewRows.push({ k:'Target roles', v:rolesSel.join(', ') });
+    if (src) previewRows.push({ k:'Data source', v:src.name + '\nRefresh: ' + s.refreshRate + ' (preferred)' });
+    if (selList.length) previewRows.push({ k:'Metrics selected', v:String(selList.length) });
+    const modeLabel = { chart:'Chart', table:'Table', both:'Chart + Table' }[s.displayMode];
+    const selectedColCount = this.columnCandidates().filter(c => s.tableColumns[c.id]).length;
+    if (avail.length > 0) previewRows.push({ k:'Display as', v: modeLabel + ((s.displayMode!=='chart' && selectedColCount) ? '\n' + selectedColCount + ' table column(s)' : '') });
+    if (s.vizDescription) previewRows.push({ k:'What to show', v:s.vizDescription });
+    if (purposeName) previewRows.push({ k:'Visualization purpose', v:purposeName + (recForPreview ? '\nSuggested: ' + recForPreview.name : '') });
+    const filtersSel = this.filterOptions.filter(f => s.filters[f]);
+    if (filtersSel.length) previewRows.push({ k:'Filters', v:filtersSel.join(', ') });
+    const previewHas = previewRows.length > 0;
+
+    // Review cards
+    const monText = selList.length ? selList.map(m => m.name + ': ' + (s.monitoring[m.key]||'None')).join('\n') : '—';
+    const metricsText = selList.length ? selList.map(m => '• ' + m.name + ' (' + m.unit + ') — ' + m.sub).join('\n') : '—';
+    const actionsSel = this.actionOptions.filter(a => s.actions[a[0]]).map(a => a[0] + ' (' + a[1] + ')');
+    const reviewCards = [
+      { title:'Identity', onEdit:()=>this.goto(1), rows:[
+        { k:'Widget name', v:s.widgetName || '—' }, { k:'Goal', v:s.widgetDescription || '—' }, { k:'Category', v:s.category || '—' },
+        { k:'Target roles', v:rolesSel.length?rolesSel.join(', '):'—' } ] },
+      { title:'Data', onEdit:()=>this.goto(2), rows:[
+        { k:'Data source', v:src?src.name:'—' }, { k:'Refresh rate', v:s.refreshRate + ' (preferred)' },
+        { k:'Categories', v:s.addedPairs.length?s.addedPairs.map(p=>p.category+' · '+p.sub).join('\n'):'—' },
+        { k:'Metrics', v:metricsText },
+        { k:'Display as', v: { chart:'Chart', table:'Table', both:'Chart + Table' }[s.displayMode] },
+        { k:'Table columns', v: (s.displayMode!=='chart' && selectedColCount) ? this.columnCandidates().filter(c=>s.tableColumns[c.id]).map(c=>c.label).join(', ') : (s.displayMode!=='chart' ? '— none selected' : '—') },
+        { k:'Filters', v:filtersSel.length?filtersSel.join(', '):'—' } ] },
+      { title:'Visualization', onEdit:()=>this.goto(3), rows:[
+        { k:'What to show', v: s.vizDescription || '—' },
+        { k:'Purpose', v:purposeName || '—' },
+        { k:'Recommended', v: recForPreview ? recForPreview.name + ' (system suggestion; design decides final)' : (s.vizPurpose ? 'No fit in current catalog — flag for design' : '—') } ] },
+      { title:'Monitoring', onEdit:()=>this.goto(4), rows:[
+        { k:'Per metric', v:monText }, { k:'Alert behavior', v:s.alertBehavior } ] },
+      { title:'Actions & AI', onEdit:()=>this.goto(5), rows:[
+        { k:'Take actions', v:actionsSel.length?actionsSel.join('\n'):'—' },
+        { k:'AI insight', v:s.aiInsight },
+        { k:'AI description', v:s.aiDescription || '—' } ] },
+    ];
+
+    return {
+      badges,
+      isStep1: step===1, isStep2: step===2, isStep3: step===3, isStep4: step===4, isStep5: step===5, isStep6: step===6,
+      // step 1
+      widgetName: s.widgetName, onWidgetName: e => this.setState({ widgetName:e.target.value, step1Error:false }),
+      widgetDescription: s.widgetDescription, onWidgetDescription: e => this.setState({ widgetDescription:e.target.value }),
+      step1Error: s.step1Error,
+      nameInputStyle: { width:'100%',padding:'9px 12px',fontSize:'14px',color:'#273540',borderRadius:'8px',background:'#fff',border: s.step1Error?'1px solid #C7000B':'1px solid #E0E4E8' },
+      category: s.category, onCategory: e => this.setState({ category:e.target.value }), categoryOptions: this.categoryOptions,
+      roleItems,
+      // step 2 (Data)
+      dataSource: s.dataSource, sourceOptions: this.sources.map(x => ({ id:x.id, name:x.name })),
+      onDataSource: e => this.setState({ dataSource:e.target.value, catDraft:'', subDraft:'', addedPairs:[], selectedMetrics:{}, monitoring:{}, metricSearch:'', visualization:'', vizSubtype:'' }),
+      refreshRate: s.refreshRate, onRefreshRate: e => this.setState({ refreshRate:e.target.value }),
+      catNames: src ? src.categories.map(c => c.name) : [],
+      subNames: (src && s.catDraft) ? (src.categories.find(c => c.name === s.catDraft)||{subs:[]}).subs.map(x => x.name) : [],
+      catDraft: s.catDraft, onCatDraft: e => this.setState({ catDraft:e.target.value, subDraft:'' }),
+      subDraft: s.subDraft, onSubDraft: e => this.setState({ subDraft:e.target.value }),
+      noSource: !s.dataSource, noCatDraft: !s.catDraft,
+      catSelectStyle: { flex:'1 1 180px',padding:'9px 12px',fontSize:'14px',borderRadius:'8px',border:'1px solid #E0E4E8',
+        color: !s.dataSource ? '#8895A0' : '#273540', background: !s.dataSource ? '#F2F4F4' : '#fff', cursor: !s.dataSource ? 'not-allowed' : 'pointer' },
+      subSelectStyle: { flex:'1 1 180px',padding:'9px 12px',fontSize:'14px',borderRadius:'8px',border:'1px solid #E0E4E8',
+        color: !s.catDraft ? '#8895A0' : '#273540', background: !s.catDraft ? '#F2F4F4' : '#fff', cursor: !s.catDraft ? 'not-allowed' : 'pointer' },
+      addBtnStyle: { flex:'0 0 auto',padding:'9px 16px',fontSize:'14px',fontWeight:'700',color:'#fff',background: (s.catDraft&&s.subDraft)?'#2B7ABC':'#B8C4CE',border:'none',borderRadius:'8px',cursor:(s.catDraft&&s.subDraft)?'pointer':'not-allowed' },
+      onAddPair: this.onAddPair, pairItems,
+      metricSearch: s.metricSearch, onMetricSearch: e => this.setState({ metricSearch:e.target.value }),
+      metricItems, hasPairs: avail.length>0, noPairs: avail.length===0,
+      metricCountLabel, filterItems,
+      displayModeItems, showColumnPicker, columnItems, columnCountLabel, tooManyColumns, tooManyColumnsMsg,
+      dataError: !!s.dataError, dataErrorMsg: s.dataError || '',
+      onTipRefreshIn: () => this.setState({ tip:'refresh' }), onTipMetricsIn: () => this.setState({ tip:'metrics' }), onTipLeave: () => this.setState({ tip:'' }),
+      showTipRefresh: s.tip==='refresh', showTipMetrics: s.tip==='metrics',
+      // step 3 (Type)
+      typeSubtext, typeNoData, typeOverflow, typeOverflowMsg, typeShowPurpose, purposeItems, selectedMetricChips,
+      vizDescription: s.vizDescription, onVizDescription: e => this.setState({ vizDescription: e.target.value }),
+      showRecommendation, hasRecommendation, noRecommendation, noRecMsg,
+      recName: rec ? rec.name : '', recDesc: rec ? rec.desc : '', recIcon: rec ? { __html: rec.icon } : { __html: '' },
+      recRangeLabel: rec ? rangeLabel(rec) : '',
+      typeErrorPurpose: !!s.typeError,
+      // step 4
+      noSelected: selList.length===0, hasSelected: selList.length>0,
+      monitorRows, alertItems,
+      // step 5
+      actionItems, aiInsight: s.aiInsight, onAiInsight: e => this.setState({ aiInsight:e.target.value }),
+      aiDescription: s.aiDescription, onAiDescription: e => this.setState({ aiDescription:e.target.value }),
+      // step 6
+      created: s.created, reviewCards,
+      // footer
+      showBack: step>1, onBack: this.onBack, onNext: this.onNext, nextLabel: this.nextLabels[step-1],
+      // preview
+      showPreview: this.props.showPreviewPanel !== false,
+      previewRows, previewHas, previewEmpty: !previewHas,
+      onDownload: this.onDownload, onCopyMd: this.onCopyMd, copyLabel: s.copied ? 'Copied!' : 'Copy Markdown',
+    };
+  }
+}
+</script>
+</body>
+</html>
